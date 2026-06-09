@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zebra Finch Vocabulary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1c2b1a;
+  --paper:#f4f7f0;
+  --accent:#4a7c3f;
+  --accent2:#d97b2a;
+  --muted:#6b7a65;
+  --border:#cdd9c5;
+  --card:#fff;
+  --success:#2d6a4f;
+  --error:#c0392b
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);font-size:17px}
+h1,h2,h3{font-family:'Playfair Display',serif}
+#app{max-width:700px;margin:0 auto;padding:1.5rem 1rem}
+
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid var(--border);position:relative}
+.header-bird{font-size:42px;margin-bottom:6px}
+.header h1{font-size:28px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:16px}
+
+.tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:11px;font-size:15px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+
+/* GLOSSARY */
+.search-bar input{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:6px;font-size:16px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink);margin-bottom:1rem}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.word-entry:hover{border-color:var(--accent)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+.word-title{font-family:'Playfair Display',serif;font-size:19px}
+.word-pos{font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;background:#eaf2e7;padding:3px 9px;border-radius:4px}
+.word-body{padding:0 16px 15px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:16px;line-height:1.75;margin-top:11px}
+.example{font-size:15px;color:var(--muted);font-style:italic;margin-top:7px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--accent);margin-top:9px;text-decoration:none}
+.ox-link:hover{text-decoration:underline}
+
+/* FLASHCARDS */
+.fc-progress{font-size:15px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:230px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:28px;color:#fff;text-align:center}
+.fc-front p{font-size:14px;color:rgba(255,255,255,.45);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg)}
+.fc-back .pos{font-size:13px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:8px}
+.fc-back .def{font-size:15px;color:var(--ink);text-align:center;line-height:1.7}
+.fc-back .ex{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:10px 22px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--ink)}
+.fc-nav button:hover{background:var(--border)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:8px 18px;font-size:14px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+.shuffle-btn:hover{background:var(--border)}
+
+/* QUIZ */
+.quiz-meta{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:1rem}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s;border-radius:2px}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem}
+.qtype{font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.qtext{font-size:16px;line-height:1.65}
+.qword{font-family:'Playfair Display',serif;font-size:21px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:1rem}
+.choice{padding:13px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);line-height:1.5;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--accent);background:#eaf2e7}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success);cursor:default}
+.choice.wrong{background:#fdf0ee;border-color:var(--error);color:var(--error);cursor:default}
+.choice.disabled{cursor:default;pointer-events:none}
+.feedback{font-size:15px;padding:11px 15px;border-radius:8px;margin-bottom:1rem;display:none;line-height:1.6}
+.feedback.show{display:block}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0ee;color:var(--error)}
+.next-btn{width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;display:none}
+.next-btn.show{display:block}
+.result-box{text-align:center;padding:2.5rem 2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.score-big{font-size:64px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+.result-box h2{font-size:26px;margin-bottom:6px}
+.result-box p{color:var(--muted);font-size:16px;margin:8px 0 1.5rem}
+.restart-btn{padding:12px 30px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-bird">🐦</div>
+    <h1>Zebra Finch Vocabulary</h1>
+    <p>27 words &amp; phrases from the reading passage</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-glossary" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" id="tab-flashcards" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" id="tab-quiz" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+var WORDS = [
+  {
+    word:"cage",pos:"noun",
+    def:"a structure made of bars or wire in which animals or birds are kept",
+    ex:"The parrot lived in a large cage in the corner of the living room.",
+    quizSentences:[
+      "The injured sparrow was kept in a small _____ until it recovered enough to be released.",
+      "The zoo replaced the old iron _____ with a larger, more natural enclosure for the lions.",
+      "She bought a spacious _____ for her new pet hamster, complete with a wheel and tunnels."
+    ]
+  },
+  {
+    word:"aviary",pos:"noun",
+    def:"a large cage or enclosed area in which birds are kept",
+    ex:"The wildlife park has a walk-through aviary where visitors can see tropical birds up close.",
+    quizSentences:[
+      "The botanical garden built a large _____ to house a collection of rare tropical birds.",
+      "He converted the old greenhouse into an _____ for his growing flock of finches.",
+      "Visitors to the _____ were asked not to feed the birds by hand."
+    ]
+  },
+  {
+    word:"in captivity",pos:"phrase",
+    def:"kept in a place such as a zoo or cage, rather than living in the wild",
+    ex:"Tigers kept in captivity often live significantly longer than those in the wild.",
+    quizSentences:[
+      "Pandas kept _____ are part of an international breeding programme to save the species.",
+      "The documentary explored whether it is ethical to breed rare animals _____.",
+      "Some species of parrot can live for over 50 years _____."
+    ]
+  },
+  {
+    word:"cultivated",pos:"adj",
+    def:"prepared and used for growing crops or plants; not wild or natural",
+    ex:"The birds were often seen feeding on seeds from cultivated fields near the village.",
+    quizSentences:[
+      "The _____ fields stretched for miles, planted with wheat and barley.",
+      "Many wild flowers have been replaced by _____ crops that offer little food for insects.",
+      "The _____ land near the river produced the richest harvests in the region."
+    ]
+  },
+  {
+    word:"dense",pos:"adj",
+    def:"containing a lot of things or people close together; thick and difficult to pass through",
+    ex:"The fox disappeared into the dense undergrowth at the edge of the forest.",
+    quizSentences:[
+      "The explorers had difficulty cutting through the _____ jungle vegetation.",
+      "The city centre has a very _____ population, with thousands of people per square kilometre.",
+      "A _____ fog had settled over the motorway, reducing visibility to almost nothing."
+    ]
+  },
+  {
+    word:"damp",pos:"adj",
+    def:"slightly wet, often in an unpleasant way",
+    ex:"She hung the damp washing on the radiator to dry overnight.",
+    quizSentences:[
+      "The cellar smelled musty because the walls were always _____ after heavy rain.",
+      "He pulled on a _____ jacket that had been left outside during the night.",
+      "Mushrooms tend to grow in _____ and shaded areas of the garden."
+    ]
+  },
+  {
+    word:"rabbit burrows",pos:"phrase",
+    def:"tunnels or holes in the ground dug and lived in by rabbits",
+    ex:"The field was dotted with rabbit burrows, making it dangerous to walk across at speed.",
+    quizSentences:[
+      "The farmer's dog spent the afternoon sniffing around the _____ at the edge of the field.",
+      "Several small birds were seen nesting in abandoned _____ along the riverbank.",
+      "The children were warned to watch their step as the meadow was full of _____."
+    ]
+  },
+  {
+    word:"crevices",pos:"noun",
+    def:"narrow openings or gaps in a rock, wall or other hard surface",
+    ex:"Small ferns and mosses grew in the crevices between the old stone wall.",
+    quizSentences:[
+      "The lizard disappeared into the _____ between the rocks to escape the heat.",
+      "Archaeologists found ancient coins hidden in the _____ of the cave walls.",
+      "Insects often shelter in the _____ of tree bark during cold weather."
+    ]
+  },
+  {
+    word:"ledges",pos:"noun",
+    def:"narrow horizontal surfaces that stick out from a wall, cliff or building",
+    ex:"Pigeons gathered on the stone ledges of the old cathedral roof.",
+    quizSentences:[
+      "Mountain goats are able to balance on impossibly narrow _____ on the cliff face.",
+      "She placed a row of potted plants along the window _____ to catch the morning sun.",
+      "The rescue team found the hiker sheltering on one of the rocky _____ halfway up the mountain."
+    ]
+  },
+  {
+    word:"differ",pos:"verb",
+    def:"to be different from somebody or something",
+    ex:"The two species differ in size but are almost identical in colour.",
+    quizSentences:[
+      "The twins look alike but _____ greatly in personality and interests.",
+      "The results of the two studies _____ significantly, suggesting an error in one of them.",
+      "Opinions _____ widely on the best way to teach young children to read."
+    ]
+  },
+  {
+    word:"colouration",pos:"noun",
+    def:"the natural colours and patterns on an animal or plant",
+    ex:"The frog's vivid colouration warns predators that it is poisonous.",
+    quizSentences:[
+      "The butterfly's bright _____ helps it attract a mate during breeding season.",
+      "Researchers studied how the chameleon's _____ changes in response to temperature.",
+      "The fish's unusual _____ makes it one of the most recognisable species in the reef."
+    ]
+  },
+  {
+    word:"beaks",pos:"noun",
+    def:"the hard pointed or curved parts of a bird's mouth",
+    ex:"Toucans have enormous, brightly coloured beaks that are surprisingly lightweight.",
+    quizSentences:[
+      "The woodpecker used its strong _____ to drill into the bark of the tree.",
+      "Different species of bird have _____ shaped to suit the food they eat.",
+      "The young chick opened its _____ wide, waiting to be fed by its mother."
+    ]
+  },
+  {
+    word:"patches",pos:"noun",
+    def:"small areas of colour that are different from the area around them",
+    ex:"The dog was mostly white with brown patches on its ears and back.",
+    quizSentences:[
+      "The old cow had large black and white _____ across its body.",
+      "The children's faces were covered in _____ of mud after the football match.",
+      "Sunlight fell through the leaves, creating _____ of light and shadow on the forest floor."
+    ]
+  },
+  {
+    word:"throat",pos:"noun",
+    def:"the front part of the neck; also the passage inside the neck",
+    ex:"The male robin has a distinctive red throat that contrasts with its brown back.",
+    quizSentences:[
+      "The singer complained of a sore _____ before the performance and could barely speak.",
+      "The doctor asked the patient to open wide so she could examine his _____.",
+      "The male bird displays the bright colours on its _____ to attract a female."
+    ]
+  },
+  {
+    word:"breast bar",pos:"phrase",
+    def:"a band or stripe of colour across a bird's chest area",
+    ex:"The male chaffinch has a distinctive breast bar that sets it apart from the female.",
+    quizSentences:[
+      "The bird guide described the species as having a clear black _____ visible from a distance.",
+      "Birdwatchers used the _____ as a key identification feature when spotting the species in the field.",
+      "The illustration clearly showed the _____ that distinguishes males from females of the species."
+    ]
+  },
+  {
+    word:"extending",pos:"verb",
+    def:"stretching out or continuing over a larger area or for a longer distance",
+    ex:"A long scar extended from his elbow to his wrist.",
+    quizSentences:[
+      "The hiking trail winds through the valley, _____ all the way to the coast.",
+      "The roots of the tree were _____ deep into the ground beneath the building.",
+      "The new road was _____ to connect the town to the motorway network."
+    ]
+  },
+  {
+    word:"subdued",pos:"adj",
+    def:"not very bright or strong; quieter and less noticeable than normal",
+    ex:"The room was decorated in subdued tones of grey and pale green.",
+    quizSentences:[
+      "The lighting in the restaurant was _____, creating a calm and intimate atmosphere.",
+      "After the argument, he seemed unusually _____ and barely spoke during dinner.",
+      "The female bird's _____ colouring helps it blend into its surroundings while nesting."
+    ]
+  },
+  {
+    word:"symmetrical",pos:"adj",
+    def:"having two halves that are exactly the same; having a regular and even shape",
+    ex:"The butterfly's wings are perfectly symmetrical, with identical markings on each side.",
+    quizSentences:[
+      "The architect designed a _____ building with matching wings on either side of a central entrance.",
+      "A human face is rarely perfectly _____, with subtle differences between left and right sides.",
+      "The formal garden was laid out in a strictly _____ pattern around a central fountain."
+    ]
+  },
+  {
+    word:"prolific",pos:"adj",
+    def:"producing a great amount of something; very productive",
+    ex:"She was a prolific writer, publishing four novels in a single year.",
+    quizSentences:[
+      "The rabbit is one of the most _____ breeders in the animal kingdom.",
+      "The artist was remarkably _____, leaving behind over two thousand paintings at his death.",
+      "The apple trees in the orchard were especially _____ that autumn after a warm summer."
+    ]
+  },
+  {
+    word:"mutations",pos:"noun",
+    def:"changes in the genetic structure of a living thing, which may produce different physical features",
+    ex:"Some colour mutations in parrots have been selectively bred by aviculturists over generations.",
+    quizSentences:[
+      "Certain _____ in the DNA of bacteria allow them to become resistant to antibiotics.",
+      "The pale colouring of some captive animals is the result of genetic _____.",
+      "Scientists studied how radiation could cause _____ in the cells of living organisms."
+    ]
+  },
+  {
+    word:"colourless",pos:"adj",
+    def:"having no colour; transparent or very pale",
+    ex:"The liquid in the bottle appeared completely colourless, like water.",
+    quizSentences:[
+      "The glass was filled with a _____ gas that was impossible to detect by smell or sight.",
+      "Albino animals have _____ skin and pale eyes due to a lack of pigment.",
+      "After weeks without sunlight, the plants had become weak and almost _____."
+    ]
+  },
+  {
+    word:"markings",pos:"noun",
+    def:"patterns of colour on an animal's skin, fur or feathers",
+    ex:"The tiger's distinctive markings make each individual animal unique, like a fingerprint.",
+    quizSentences:[
+      "The snake's vivid _____ warned predators that it was dangerous.",
+      "Birdwatchers use field guides to identify species by their wing _____ and beak shape.",
+      "The puppy had unusual _____ around its eyes that made it look permanently surprised."
+    ]
+  },
+  {
+    word:"ivory white",pos:"phrase",
+    def:"a warm, slightly off-white colour, like the colour of ivory",
+    ex:"The walls of the old farmhouse had been painted ivory white to brighten up the rooms.",
+    quizSentences:[
+      "The bride wore an _____ gown that complemented her warm skin tone perfectly.",
+      "The keys of the antique piano had faded to _____ with age.",
+      "The decorator suggested painting the ceiling _____ rather than pure white for a softer look."
+    ]
+  },
+  {
+    word:"underparts",pos:"noun",
+    def:"the lower side of an animal's body, especially a bird's belly area",
+    ex:"The robin has bright orange-red underparts that contrast with its brown upper body.",
+    quizSentences:[
+      "The bird's pale _____ were clearly visible as it flew overhead against the blue sky.",
+      "Field guides often describe both the upper body and the _____ to help with identification.",
+      "The hawk's white _____ were streaked with thin brown lines."
+    ]
+  },
+  {
+    word:"boisterous",pos:"adj",
+    def:"noisy, energetic and cheerful; difficult to control",
+    ex:"The playground was filled with boisterous children enjoying their lunch break.",
+    quizSentences:[
+      "The pub was packed with _____ football fans celebrating their team's victory.",
+      "The puppies were so _____ that they knocked over the water bowl within seconds.",
+      "A _____ crowd had gathered outside the stadium hours before the match began."
+    ]
+  },
+  {
+    word:"squeaky",pos:"adj",
+    def:"making a short, high-pitched sound",
+    ex:"The old floorboard let out a squeaky groan every time someone stepped on it.",
+    quizSentences:[
+      "The child's _____ toy drove the dog mad every time it was pressed.",
+      "He had a slightly _____ voice that became more pronounced when he was nervous.",
+      "The gate needed oiling because it made a _____ sound every time it opened."
+    ]
+  },
+  {
+    word:"bright",pos:"adj",
+    def:"having a strong, vivid colour that is easy to notice",
+    ex:"The kingfisher is famous for its bright blue and orange plumage.",
+    quizSentences:[
+      "She chose a _____ yellow jacket so she would be visible during the night run.",
+      "The tropical fish darted through the tank, their _____ colours catching the light.",
+      "The shop window was decorated with _____ red and gold banners for the New Year celebrations."
+    ]
+  }
+];
+
+var currentTab = 'glossary';
+var filterText = '';
+var fcOrder = WORDS.map(function(_,i){return i;});
+var fcIndex = 0;
+var fcFlipped = false;
+var quizQs = [];
+var qIndex = 0;
+var qScore = 0;
+var qAnswered = false;
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  ['glossary','flashcards','quiz'].forEach(function(t) {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById(t+'-tab').style.display = t===tab ? 'block' : 'none';
+  });
+  if (tab === 'glossary') renderGlossary();
+  else if (tab === 'flashcards') { fcIndex=0; fcFlipped=false; renderFlashcard(); }
+  else startQuiz();
+}
+
+function renderGlossary() {
+  var f = filterText;
+  var list = WORDS.filter(function(w) {
+    return w.word.toLowerCase().indexOf(f) > -1 || w.def.toLowerCase().indexOf(f) > -1;
+  });
+  var html = '<div class="search-bar"><input type="text" placeholder="Search words..." value="' + f + '" oninput="filterSearch(this.value)"></div><div class="word-list">';
+  list.forEach(function(w, i) {
+    var slug = encodeURIComponent(w.word.split(' ')[0].toLowerCase());
+    html += '<div class="word-entry" onclick="toggleEntry(' + i + ')">';
+    html += '<div class="word-header"><span class="word-title">' + w.word + '</span><span class="word-pos">' + w.pos + '</span></div>';
+    html += '<div class="word-body" id="entry-' + i + '">';
+    html += '<div class="definition">' + w.def + '</div>';
+    html += '<div class="example">&ldquo;' + w.ex + '&rdquo;</div>';
+    html += '<a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/' + slug + '" target="_blank">View in Oxford Learner\'s Dictionary &#8599;</a>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+  document.getElementById('glossary-tab').innerHTML = html;
+}
+
+function filterSearch(v) {
+  filterText = v.toLowerCase();
+  renderGlossary();
+  var inp = document.querySelector('#glossary-tab input');
+  if (inp) inp.focus();
+}
+
+function toggleEntry(i) {
+  var el = document.getElementById('entry-' + i);
+  if (el) el.classList.toggle('open');
+}
+
+function renderFlashcard() {
+  var w = WORDS[fcOrder[fcIndex]];
+  var html = '<div class="fc-progress">' + (fcIndex+1) + ' / ' + WORDS.length + '</div>';
+  html += '<button class="shuffle-btn" onclick="shuffleFC()">&#x1F500; Shuffle</button>';
+  html += '<div class="fc-card" onclick="flipCard()">';
+  html += '<div class="fc-inner' + (fcFlipped ? ' flipped' : '') + '" id="fcInner">';
+  html += '<div class="fc-face fc-front"><h2>' + w.word + '</h2><p>tap to reveal definition</p></div>';
+  html += '<div class="fc-face fc-back"><div class="pos">' + w.pos + '</div><div class="def">' + w.def + '</div><div class="ex">&ldquo;' + w.ex + '&rdquo;</div></div>';
+  html += '</div></div>';
+  html += '<div class="fc-nav"><button onclick="fcNav(-1)">&#8592; Prev</button><button class="primary" onclick="fcNav(1)">Next &#8594;</button></div>';
+  document.getElementById('flashcards-tab').innerHTML = html;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  var el = document.getElementById('fcInner');
+  if (el) el.classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(d) {
+  fcIndex = (fcIndex + d + WORDS.length) % WORDS.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function shuffleFC() {
+  for (var i = fcOrder.length-1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i+1));
+    var tmp = fcOrder[i]; fcOrder[i] = fcOrder[j]; fcOrder[j] = tmp;
+  }
+  fcIndex = 0; fcFlipped = false; renderFlashcard();
+}
+
+function startQuiz() {
+  quizQs = buildQuiz();
+  qIndex = 0; qScore = 0; qAnswered = false;
+  renderQuiz();
+}
+
+function buildQuiz() {
+  var pool = WORDS.slice().sort(function(){return Math.random()-0.5;}).slice(0, Math.min(15, WORDS.length));
+  var result = [];
+  for (var p = 0; p < pool.length; p++) {
+    var w = pool[p];
+    var type = Math.random() > 0.5 ? 'def' : 'fill';
+    var wrongs = [];
+    var candidates = WORDS.slice().sort(function(){return Math.random()-0.5;});
+    for (var c = 0; c < candidates.length && wrongs.length < 3; c++) {
+      if (candidates[c].word !== w.word) wrongs.push(candidates[c]);
+    }
+    if (type === 'def') {
+      var opts = [{text: w.def, correct: true}];
+      for (var wi = 0; wi < wrongs.length; wi++) opts.push({text: wrongs[wi].def, correct: false});
+      opts.sort(function(){return Math.random()-0.5;});
+      result.push({type:'def', word:w.word, opts:opts, explanation:'"' + w.word + '": ' + w.def});
+    } else {
+      var sentence = pickRandom(w.quizSentences);
+      var opts2 = [{text: w.word, correct: true}];
+      for (var wi2 = 0; wi2 < wrongs.length; wi2++) opts2.push({text: wrongs[wi2].word, correct: false});
+      opts2.sort(function(){return Math.random()-0.5;});
+      result.push({type:'fill', word:w.word, sentence:sentence, opts:opts2, explanation:'"' + w.word + '": ' + w.def});
+    }
+  }
+  return result;
+}
+
+function renderQuiz() {
+  var tab = document.getElementById('quiz-tab');
+  if (qIndex >= quizQs.length) {
+    var pct = Math.round(qScore / quizQs.length * 100);
+    var msg = pct >= 80 ? 'Excellent! You know these words well.' : pct >= 60 ? 'Good effort! Review the ones you missed.' : 'Keep studying — try the flashcards and come back!';
+    tab.innerHTML = '<div class="result-box"><div class="score-big">' + qScore + '/' + quizQs.length + '</div><h2>Quiz complete!</h2><p>' + msg + '</p><button class="restart-btn" onclick="startQuiz()">Try again</button></div>';
+    return;
+  }
+  var q = quizQs[qIndex];
+  var prog = (qIndex / quizQs.length * 100).toFixed(0);
+  var questionText = q.type === 'def'
+    ? 'What does <span class="qword">' + q.word + '</span> mean?'
+    : 'Choose the word that best completes the sentence:<br><br><em>&ldquo;' + q.sentence + '&rdquo;</em>';
+  var choicesHTML = '';
+  for (var i = 0; i < q.opts.length; i++) {
+    choicesHTML += '<button class="choice" id="choice-' + i + '" onclick="answerQuiz(' + i + ')">' + q.opts[i].text + '</button>';
+  }
+  var html = '<div class="quiz-meta"><span>Score: ' + qScore + ' / ' + quizQs.length + '</span><span>Q' + (qIndex+1) + ' of ' + quizQs.length + '</span></div>';
+  html += '<div class="progress-bar"><div class="progress-fill" style="width:' + prog + '%"></div></div>';
+  html += '<div class="quiz-q"><div class="qtype">' + (q.type==='def' ? 'Choose the correct definition' : 'Fill in the blank') + '</div><div class="qtext">' + questionText + '</div></div>';
+  html += '<div class="choices">' + choicesHTML + '</div>';
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question &#8594;</button>';
+  tab.innerHTML = html;
+}
+
+function answerQuiz(i) {
+  if (qAnswered) return;
+  qAnswered = true;
+  var q = quizQs[qIndex];
+  for (var idx = 0; idx < q.opts.length; idx++) {
+    var btn = document.getElementById('choice-' + idx);
+    if (btn) {
+      btn.classList.add('disabled');
+      if (q.opts[idx].correct) btn.classList.add('correct');
+    }
+  }
+  var fb = document.getElementById('feedback');
+  var nb = document.getElementById('nextBtn');
+  if (q.opts[i].correct) {
+    qScore++;
+    if (fb) { fb.textContent = '\u2713 Correct! ' + q.explanation; fb.className = 'feedback correct show'; }
+  } else {
+    var chosen = document.getElementById('choice-' + i);
+    if (chosen) chosen.classList.add('wrong');
+    if (fb) { fb.textContent = '\u2717 Not quite. ' + q.explanation; fb.className = 'feedback wrong show'; }
+  }
+  if (nb) nb.classList.add('show');
+}
+
+function nextQuestion() {
+  qAnswered = false;
+  qIndex++;
+  renderQuiz();
+}
+
+renderGlossary();
+</script>
+</body>
+</html>
